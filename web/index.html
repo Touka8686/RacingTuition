@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>賽車線 Racing Line 互動教室</title>
+    <style>
+        /* --- 這裡是 CSS 樣式區 (決定長什麼樣子) --- */
+        
+        :root {
+            --primary-color: #F4A261; /* 頭髮的橘金色 */
+            --accent-color: #2A9D8F;  /* 藍綠色 */
+            --bg-color: #FDFBF7;      
+            --text-color: #333;
+            /* 三種回饋顏色 */
+            --good-color: #388E3C;    /* 綠色 (好) */
+            --neutral-color: #FBC02D; /* 黃色 (中性) */
+            --bad-color: #D32F2F;     /* 紅色 (壞) */
+            --default-color: #3B82F6; /* 藍色 (預設/提示) */
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "Heiti TC", sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            color: var(--text-color);
+        }
+
+        header {
+            background-color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .hero {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            flex-wrap: wrap; 
+        }
+
+        .hero-text {
+            flex: 1;
+            padding-right: 20px;
+        }
+
+        .hero-img {
+            flex: 0 0 300px;
+            text-align: center;
+        }
+
+        #characterImage {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 15px;
+            transition: opacity 0.3s ease-in-out; 
+        }
+
+        .bubble {
+            background: #E9F5F5;
+            padding: 15px 20px;
+            border-radius: 15px;
+            border-left: 5px solid var(--default-color); 
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .role-name {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .section-title {
+            text-align: center;
+            color: var(--accent-color);
+            margin: 40px 0 20px 0;
+        }
+
+        /* --- 示範圖區塊樣式 (已移除灰色框線和尺寸限制) --- */
+        .diagram-section {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        /* 為了方便放入圖片，我添加了一個圖片容器的基礎樣式 */
+        .diagram-image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        /* --- 選擇題樣式 (保持不變) --- */
+        .quiz-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid var(--accent-color);
+            margin-top: 40px;
+        }
+        
+        .option-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .option-container button.select-btn {
+            flex-grow: 1; 
+            text-align: left;
+            padding: 12px 15px;
+            background: #f0f0f0;
+            color: var(--text-color);
+            border: 1px solid #ddd;
+            border-radius: 8px; 
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .option-container button.select-btn:hover:not(:disabled) {
+            background-color: #e5e5e5;
+        }
+
+        .option-container button:disabled {
+            opacity: 0.6; 
+            cursor: default;
+        }
+
+        #quiz-feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none; 
+            border-left: 5px solid; 
+        }
+        
+        /* 回饋樣式 */
+        .feedback-good {
+            background-color: #E6F7E8; 
+            color: var(--good-color);
+            border-color: var(--good-color);
+        }
+        .feedback-neutral {
+            background-color: #FFFDE7; 
+            color: var(--neutral-color);
+            border-color: var(--neutral-color);
+        }
+        .feedback-bad {
+            background-color: #FFEDED; 
+            color: var(--bad-color);
+            border-color: var(--bad-color);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Racing Line 101</h1>
+    </header>
+
+    <div class="container">
+        
+        <section class="hero">
+            <div class="hero-text">
+                <h2>歡迎來到賽車教室！</h2>
+                <div id="welcome-bubble" class="bubble">
+                    <div class="role-name">TOUKA (教練)</div>
+                    嗨！想讓圈速變快嗎？<br>
+                    今天我來教你什麼是 Racing Line！
+                </div>
+            </div>
+            <div class="hero-img">
+                <img id="characterImage" src="touka_default.jpg" alt="動漫角色教練 TOUKA">
+            </div>
+        </section>
+
+        <h2 class="section-title">教學重點回顧：外-內-外</h2>
+        
+        <section class="card">
+            <p>標準 Racing Line 的三個關鍵步驟是：<b>入彎 (外側)</b> → <b>彎心Apex (內側)</b> → <b>出彎 (外側)</b>。</p>
+            <p>這個原則的目標是將彎道的實際半徑擴大,以保持最高的平均速度,同時能令出彎空間增加,令你可以更早下油門,獲得更加好的極速。</p>
+            <p>當然，根據不同賽車的特性路線一定會會有變化，但這就是最基本的觀念。</p>
+        </section>
+        
+        <h2 class="section-title">🛣️ 賽車線示範圖</h2>
+        <section class="diagram-section">
+             <p>這是一個理想的彎道圖示。紅色線代表最佳賽車線。</p>
+            
+            <div class="diagram-image-container">
+                <img src="line.jpg" alt="賽車線圖示">
+                </div>
+            
+            <p style="font-size: 0.9rem; color: #777; margin-top: 15px;">圖中會標示：入彎點 (Turn-in)、彎心 (Apex)、出彎點 (Exit)。</p>
+        </section>
+
+        <h2 class="section-title">🎓 TOUKA 的賽車線測驗</h2>
+        <section id="quizBox" class="quiz-box">
+
+        <div class="hero-img">
+                <img id="characterImage" src="touka_th.jpg" alt="動漫角色教練 TOUKA">
+            
+            <p id="quizQuestion" style="font-size: 1.2rem; margin-bottom: 20px;">
+                <b>問題：如果你完全不能到達<b>Apex<b/>，這說明什麼？
+            </p>
+
+            <div id="quizOptions" class="quiz-options">
+                
+                <div class="option-container">
+                    <button class="select-btn" onclick="checkAnswer(0)">A. 賽車性能到極限，可以繼續推進爭取成績。</button>
+                </div>
+                
+                <div class="option-container">
+                    <button class="select-btn" onclick="checkAnswer(1)">B. 賽車轉向不足。</button>
+                </div>
+                
+                <div class="option-container">
+                    <button class="select-btn" onclick="checkAnswer(2)">C. 入彎速度太快。</button>
+                </div>
+
+            </div>
+            
+            <div id="quiz-feedback" style="display: none;"></div>
+            
+            <button id="resetButton" onclick="resetQuiz()" style="margin-top: 15px; display: none;">再試一次</button>
+        </section>
+        
+    </div>
+
+    <footer>
+        &copy; 2025 Racing Line 互動教室. Character: TOUKA.
+    </footer>
+
+    <script>
+        /* --- 這裡是 JavaScript (大腦區：處理互動、表情切換和三種結果) --- */
+
+        // 1. 定義測驗資料和結果對應
+        const quizData = {
+            outcomes: ['bad', 'neutral', 'good'], 
+            
+            // 根據結果等級定義回饋訊息和圖片
+            feedback: {
+                good: {
+                    message: "【最佳！💯】沒錯,如果速度太快進不了Apex,賽車是沒有空間出彎的,所以上Apex不只是圈速的關鍵,更加可以保證安全,上Apex 可以令你出彎有更加加多空間,獲得最佳的極速。做得太棒了！",
+                    image: 'touka_best.jpg',
+                    class: 'feedback-good',
+                    emoji: '🎉'
+                },
+                neutral: {
+                    message: "【思考...🙂】這也是一個原因，如果因為轉向不足上不了Apex,出彎有極大機會會跑出賽道，但這不是最主要原因。",
+                    image: 'touka_neutral.jpg', 
+                    class: 'feedback-neutral',
+                    emoji: '🤔'
+                },
+                bad: {
+                    message: "【Touka 替你感到擔憂❌】錯誤！若然你想不了Apex 又繼續推進，很有機會發生意外，因為賽車根本沒有位置出彎，就算繼續推進也不會有好成績。",
+                    image: 'touka_bad.jpg',
+                    class: 'feedback-bad',
+                    emoji: '⚠️'
+                }
+            }
+        };
+
+        const imageElement = document.getElementById('characterImage');
+        
+        const feedbackElement = document.getElementById('quiz-feedback');
+        const optionsContainer = document.getElementById('quizOptions');
+        const welcomeBubble = document.getElementById('welcome-bubble');
+        const resetButton = document.getElementById('resetButton');
+        const defaultImageSrc = 'touka_default.jpg'; // 預設圖片路徑
+
+        function checkAnswer(selectedIndex) {
+    		// 避免重複點擊
+    		if (optionsContainer.querySelector('.select-btn').disabled) {
+         		return; 
+   		}
+    
+    		// 禁用所有按鈕
+    		Array.from(optionsContainer.querySelectorAll('button')).forEach(button => {
+        		button.disabled = true;
+    		});
+    
+    		const resultKey = quizData.outcomes[selectedIndex];
+    		const resultData = quizData.feedback[resultKey];
+    
+    		// 圖片切換 (最終結果表情)
+    		imageElement.src = resultData.image;
+    
+    		// 氣泡框回饋 (TOUKA 的「想法」)
+    		welcomeBubble.innerHTML = `<div class="role-name">TOUKA (教練)</div> ${resultData.message}`;
+    
+    		// 顯示回饋訊息
+    		feedbackElement.className = resultData.class;
+    		feedbackElement.innerHTML = `${resultData.emoji} 結果：${resultData.message}`;
+    		feedbackElement.style.display = 'block';
+
+    		// *** 新增的滾動程式碼 ***
+    		window.scrollTo(0, 0); 
+
+    		// 如果不是最佳答案，都鼓勵重試
+    		if (resultKey !== 'good') { 
+        		resetButton.style.display = 'block';
+    		} 
+		else {
+         		resetButton.style.display = 'none';
+		    }
+		}  
+        /**
+         * 重設測驗狀態
+         */
+        function resetQuiz() {
+            // 重新啟用按鈕
+            Array.from(optionsContainer.querySelectorAll('button')).forEach(button => {
+                button.disabled = false;
+            });
+            
+            // 隱藏回饋訊息和重設按鈕
+            feedbackElement.style.display = 'none';
+            resetButton.style.display = 'none';
+
+            // 恢復預設圖片 (touka_default.jpg) 和氣泡框
+            imageElement.src = defaultImageSrc; 
+	   imageElement.ans = defaultImageSrc;
+            welcomeBubble.innerHTML = `
+                <div class="role-name">TOUKA (教練)</div>
+                嗨！想讓圈速變快嗎？<br>
+                今天我來教你什麼是 Racing Line！
+            `;
+        }
+        
+        // 確保網頁載入時執行一次重設，初始化按鈕狀態
+        document.addEventListener('DOMContentLoaded', resetQuiz);
+
+    </script>
+
+</body>
+</html>
